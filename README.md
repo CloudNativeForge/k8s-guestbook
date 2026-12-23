@@ -280,7 +280,7 @@ Then open the `localhost` URLs from the table above in your laptop's browser.
 | -------- | ------------------------------------------------------------------ |
 | URL      | http://localhost:3000 (requires the Grafana port-forward above)    |
 | Username | `admin`                                                            |
-| Password | value of `grafanaAdminPassword` (`ChangeMe123` on the `dev` stack) |
+| Password | value of `grafanaAdminPassword` (`Grafana password` on the `dev` stack) |
 
 Read the password at any time with `pulumi config get grafanaAdminPassword`. The Pulumi stack also outputs the Grafana URL and credentials:
 
