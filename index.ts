@@ -2,7 +2,7 @@ import * as pulumi from "@pulumi/pulumi";
 import * as k8s from "@pulumi/kubernetes";
 
 const config = new pulumi.Config();
-const grafanaPassword = config.require("grafanaAdminPassword");
+const grafanaPassword = config.requireSecret("grafanaAdminPassword");
 
 const appLabels = { app: "nginx" };
 const frontendLabels = appLabels;
@@ -112,4 +112,4 @@ export const redisName = redis.metadata.name;
 export const redisServiceName = redisService.metadata.name;
 export const grafanaUrl = "http://localhost:3000";
 export const grafanaUser = "admin";
-export const grafanaPasswordOut = grafanaPassword;
+
