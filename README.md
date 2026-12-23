@@ -182,7 +182,8 @@ pulumi whoami -v          # confirm you are logged in
 
 ```bash
 pulumi login --local
-export PULUMI_CONFIG_PASSPHRASE=""    # or set a real passphrase
+read -rs PULUMI_CONFIG_PASSPHRASE     # type a strong passphrase, then press Enter
+export PULUMI_CONFIG_PASSPHRASE
 ```
 
 Then create the stack (the same for both options):
@@ -193,17 +194,19 @@ pulumi stack ls           # dev should have a * next to it
 ```
 
 - If it says the stack already exists: `pulumi stack select dev`.
-- With local state, the passphrase variable must be exported again in every new terminal. Add it to `~/.zshrc` (or `~/.bashrc` on Ubuntu) to avoid repeating this. Pulumi Cloud does not need it.
+- With local state, the passphrase variable must be exported again in every new terminal. Keep it in a password manager, not in a shell profile or in this repo. It is the key that protects the encrypted config, so do not leave it blank. Pulumi Cloud does not need it.
 
 ### 3. Set config
 
 Config is stored per stack, so the stack must exist first.
 
 ```bash
-pulumi config set grafanaAdminPassword 'ChangeMe123'
+pulumi config set --secret grafanaAdminPassword    # type the password at the prompt
 ```
 
-Add `--secret` to encrypt the value in the stack config.
+`--secret` encrypts the value in `Pulumi.dev.yaml`. No default password is provided, so `pulumi up` stops until you set one.
+
+> An earlier version of this repo had a sample password in plain text, and it is still in the Git history. Never reuse it. If your stack was deployed with it, set a new password and run `pulumi up`.
 
 The original Pulumi Guestbook example uses an `isMinikube` setting to switch its frontend from `LoadBalancer` to `ClusterIP`. It is only needed if you use that example's frontend code, and it works on kind and Docker Desktop too despite the name. This program uses a `NodePort` frontend, so the setting is not required.
 
@@ -280,9 +283,9 @@ Then open the `localhost` URLs from the table above in your laptop's browser.
 | -------- | ------------------------------------------------------------------ |
 | URL      | http://localhost:3000 (requires the Grafana port-forward above)    |
 | Username | `admin`                                                            |
-| Password | value of `grafanaAdminPassword` (`Grafana password` on the `dev` stack) |
+| Password | the value you set for `grafanaAdminPassword` |
 
-Read the password at any time with `pulumi config get grafanaAdminPassword`. The Pulumi stack also outputs the Grafana URL and credentials:
+Read the password at any time with `pulumi config get grafanaAdminPassword`. The Pulumi stack outputs the Grafana URL and username, but not the password:
 
 ```bash
 pulumi stack output
@@ -324,7 +327,7 @@ If the target is missing or DOWN, see "Troubleshooting" below.
 | `zsh: command not found: kind` | The `kind` CLI is not installed. It is not needed with Docker Desktop's Kubernetes, so skip any `kind` commands. On an Ubuntu server, follow the [kind install step](#3-kind). |
 | `no Pulumi.yaml found` | You are not in the project folder. `cd ~/k8s-guestbook`. |
 | Project exists but `pulumi stack ls` is empty | `pulumi new` creates the project but no stack. Log in to a backend, then run `pulumi stack init dev` (or `pulumi stack select dev` if it already exists). |
-| Passphrase prompt on every Pulumi command | `export PULUMI_CONFIG_PASSPHRASE=""` (see Deploy, step 2). |
+| Passphrase prompt on every Pulumi command | Export `PULUMI_CONFIG_PASSPHRASE` in the current terminal (see Deploy, step 2). |
 | `services "..." not found` | Either the app is not deployed (`pulumi up`), kubectl is on the wrong context (`kubectl config use-context docker-desktop` or `kind-guestbook`), or Pulumi autonaming added a random suffix. Run `kubectl get svc` (and `kubectl get svc -n monitoring`) to see the real names, and set `metadata.name` (or `name:` on the Helm release) explicitly. Search all namespaces with `kubectl get svc -A \| grep <name>`. |
 | Pods stuck `Pending` | Raise Docker Desktop memory to 6 GB or more (Settings → Resources). On a server, use at least 4 vCPU and 16 GB RAM. |
 | Pods fail with "too many open files" | Raise the inotify limits (Ubuntu setup, step 4). |
